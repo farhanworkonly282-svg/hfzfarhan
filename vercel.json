@@ -1,0 +1,17 @@
+{
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "firebase-applet-config.json"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__route=$1"
+    },
+    {
+      "source": "/((?!api/|assets/|src/|robots\\.txt$|sitemap\\.(?:xml|xsl)$).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-accent-dark: var(--accent-dark);
+}
+
+:root {
+  --accent: #D4AF37;
+  --accent-light: #F5E6B3;
+  --accent-dark: #AA8220;
+  --accent-btn-start: #E2C15A;
+  --accent-btn-end: #B89124;
+  --accent-rgb: 212, 175, 55;
+  --accent-light-rgb: 245, 230, 179;
+  --bg-page: #050505;
+  --text-page: #F5F2EA;
+}
+
+html[data-site-theme="silver-black"] {
+  --accent: #CBD5E1;
+  --accent-light: #F8FAFC;
+  --accent-dark: #64748B;
+  --accent-btn-start: #E2E8F0;
+  --accent-btn-end: #94A3B8;
+  --accent-rgb: 203, 213, 225;
+  --accent-light-rgb: 248, 250, 252;
+  --bg-page: #030304;
+  --text-page: #F1F5F9;
+}
+
+html[data-site-theme="emerald-obsidian"] {
+  --accent: #34D399;
+  --accent-light: #A7F3D0;
+  --accent-dark: #059669;
+  --accent-btn-start: #6EE7B7;
+  --accent-btn-end: #10B981;
+  --accent-rgb: 52, 211, 153;
+  --accent-light-rgb: 167, 243, 208;
+  --bg-page: #040605;
+  --text-page: #ECFDF5;
+}
+
+html[data-site-theme="bronze-obsidian"] {
+  --accent: #D99B52;
+  --accent-light: #F5D6AA;
+  --accent-dark: #9A6324;
+  --accent-btn-start: #E7B373;
+  --accent-btn-end: #B4752E;
+  --accent-rgb: 217, 155, 82;
+  --accent-light-rgb: 245, 214, 170;
+  --bg-page: #050404;
+  --text-page: #F7F1E8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    background-color: var(--bg-page);
+    color: var(--text-page);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: #050505;
+  }
+}
+
+/* Monochrome Pitch-Black + Glass + Dynamic Metallic Accent Surfaces */
+.luxury-surface {
+  background:
+    radial-gradient(
+      380px circle at var(--mx, -999px) var(--my, -999px),
+      rgba(var(--accent-rgb), 0.11),
+      rgba(255, 255, 255, 0.024) 45%,
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.035) 0%,
+      rgba(255, 255, 255, 0.015) 100%
+    );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 20px 50px -20px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.luxury-header {
+  background: rgba(5, 5, 5, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.luxury-subtle {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 52%, var(--accent-dark) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-button {
+  background: linear-gradient(135deg, var(--accent-btn-start) 0%, var(--accent) 55%, var(--accent-btn-end) 100%);
+  color: #080808;
+  box-shadow: 0 8px 28px -8px rgba(var(--accent-rgb), 0.35);
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.gold-button:hover {
+  filter: brightness(1.07);
+  box-shadow: 0 12px 34px -6px rgba(var(--accent-rgb), 0.5);
+}
+
+@keyframes gold-shimmer {
+  0% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0.35;
+  }
+}
+
+.animate-gold-pulse {
+  animation: gold-shimmer 5s ease-in-out infinite;
+}
+
+@keyframes marquee-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 34s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 40s linear infinite;
+}
+
+.marquee-track:hover .animate-marquee-left,
+.marquee-track:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-gold-pulse,
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none;
+  }
+}

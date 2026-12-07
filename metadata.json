@@ -1,0 +1,6 @@
+{
+  "name": "Farhan — Personal Website",
+  "description": "Personal website, selected works, writing, and studio contact for Farhan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

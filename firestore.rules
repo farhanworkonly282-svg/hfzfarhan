@@ -1,0 +1,247 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Verified owner identity (zero DB reads, safe for list queries)
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'farhanworkonly282@gmail.com';
+    }
+
+    function isValidAdminStatus(data) {
+      return data.keys().hasAll(['setupComplete', 'updatedAt'])
+        && data.keys().hasOnly(['setupComplete', 'updatedAt'])
+        && data.setupComplete is bool
+        && data.setupComplete == true
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminCredentials(data) {
+      return data.keys().hasAll([
+          'setupComplete',
+          'passcodeSalt',
+          'passcodeHash',
+          'tokenVersion',
+          'ownerEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'setupComplete',
+          'passcodeSalt',
+          'passcodeHash',
+          'tokenVersion',
+          'ownerEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.setupComplete is bool
+        && data.setupComplete == true
+        && data.passcodeSalt is string
+        && data.passcodeSalt.size() >= 16
+        && data.passcodeSalt.size() <= 128
+        && data.passcodeSalt.matches('^[a-fA-F0-9]+$')
+        && data.passcodeHash is string
+        && data.passcodeHash.size() >= 64
+        && data.passcodeHash.size() <= 256
+        && data.passcodeHash.matches('^[a-fA-F0-9]+$')
+        && data.tokenVersion is int
+        && data.tokenVersion >= 1
+        && data.ownerEmail is string
+        && data.ownerEmail.size() >= 5
+        && data.ownerEmail.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll(['themeId', 'publicName', 'publicEmail', 'updatedAt'])
+        && data.keys().hasOnly([
+          'themeId',
+          'publicName',
+          'heroIntro',
+          'heroSubtitle',
+          'locationText',
+          'publicEmail',
+          'missionStatement',
+          'aboutParagraphs',
+          'profilePortrait',
+          'aboutArtImage',
+          'missionQuranImage',
+          'youtubeUrl',
+          'youtubeHandle',
+          'instagramUrl',
+          'instagramHandle',
+          'videoSlots',
+          'calligraphyWorks',
+          'customLinks',
+          'siteLock',
+          'features',
+          'adminShortcut',
+          'updatedAt'
+        ])
+        && data.themeId is string
+        && data.themeId.size() <= 40
+        && data.themeId in ['gold-obsidian', 'silver-black', 'emerald-obsidian', 'bronze-obsidian']
+        && data.publicName is string
+        && data.publicName.size() >= 2
+        && data.publicName.size() <= 80
+        && data.publicEmail is string
+        && data.publicEmail.size() >= 5
+        && data.publicEmail.size() <= 254
+        && data.updatedAt is timestamp
+        && (!('heroIntro' in data) || (data.heroIntro is string && data.heroIntro.size() <= 600))
+        && (!('heroSubtitle' in data) || (data.heroSubtitle is string && data.heroSubtitle.size() <= 140))
+        && (!('locationText' in data) || (data.locationText is string && data.locationText.size() <= 140))
+        && (!('missionStatement' in data) || (data.missionStatement is string && data.missionStatement.size() <= 600))
+        && (!('aboutParagraphs' in data) || (data.aboutParagraphs is list && data.aboutParagraphs.size() <= 5 && (data.aboutParagraphs.size() == 0 || data.aboutParagraphs[0] is string)))
+        && (!('profilePortrait' in data) || (data.profilePortrait is string && data.profilePortrait.size() <= 320))
+        && (!('aboutArtImage' in data) || (data.aboutArtImage is string && data.aboutArtImage.size() <= 320))
+        && (!('missionQuranImage' in data) || (data.missionQuranImage is string && data.missionQuranImage.size() <= 320))
+        && (!('youtubeUrl' in data) || (data.youtubeUrl is string && data.youtubeUrl.size() <= 320))
+        && (!('youtubeHandle' in data) || (data.youtubeHandle is string && data.youtubeHandle.size() <= 80))
+        && (!('instagramUrl' in data) || (data.instagramUrl is string && data.instagramUrl.size() <= 320))
+        && (!('instagramHandle' in data) || (data.instagramHandle is string && data.instagramHandle.size() <= 80))
+        && (!('videoSlots' in data) || (data.videoSlots is list && data.videoSlots.size() <= 24 && (data.videoSlots.size() == 0 || data.videoSlots[0] is map)))
+        && (!('calligraphyWorks' in data) || (data.calligraphyWorks is list && data.calligraphyWorks.size() <= 24 && (data.calligraphyWorks.size() == 0 || data.calligraphyWorks[0] is map)))
+        && (!('customLinks' in data) || (data.customLinks is list && data.customLinks.size() <= 16 && (data.customLinks.size() == 0 || data.customLinks[0] is map)))
+        && (!('siteLock' in data) || data.siteLock is map)
+        && (!('features' in data) || data.features is map)
+        && (!('adminShortcut' in data) || data.adminShortcut is map);
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'fullName',
+          'email',
+          'subject',
+          'message',
+          'emailDelivered',
+          'read',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName',
+          'email',
+          'subject',
+          'message',
+          'emailDelivered',
+          'read',
+          'createdAt'
+        ])
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 100
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 254
+        && data.subject is string
+        && data.subject.size() >= 2
+        && data.subject.size() <= 150
+        && data.message is string
+        && data.message.size() >= 10
+        && data.message.size() <= 3000
+        && data.emailDelivered is bool
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    match /public_meta/{docId} {
+      allow get: if isValidId(docId) && docId == 'admin_status';
+      allow list: if false;
+      allow create: if isValidId(docId)
+        && docId == 'admin_status'
+        && isAdmin()
+        && isValidAdminStatus(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(docId)
+        && docId == 'admin_status'
+        && isAdmin()
+        && isValidAdminStatus(incoming())
+        && existing().setupComplete == true
+        && incoming().setupComplete == true
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt']);
+      allow delete: if false;
+    }
+
+    match /admin_vault/{docId} {
+      allow get: if isValidId(docId) && docId == 'credentials' && isAdmin();
+      allow list: if false;
+      allow create: if isValidId(docId)
+        && docId == 'credentials'
+        && isAdmin()
+        && isValidAdminCredentials(incoming())
+        && incoming().ownerEmail == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(docId)
+        && docId == 'credentials'
+        && isAdmin()
+        && isValidAdminCredentials(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerEmail == existing().ownerEmail
+        && incoming().tokenVersion >= existing().tokenVersion
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'passcodeSalt',
+          'passcodeHash',
+          'tokenVersion',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /site_config/{docId} {
+      allow get: if isValidId(docId) && docId == 'main';
+      allow list: if false;
+      allow create: if isValidId(docId)
+        && docId == 'main'
+        && isAdmin()
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(docId)
+        && docId == 'main'
+        && isAdmin()
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(docId) && docId == 'main' && isAdmin();
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().read == false
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(inquiryId)
+        && isAdmin()
+        && isValidInquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+  }
+}

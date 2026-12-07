@@ -1,0 +1,226 @@
+{
+  "entities": {
+    "AdminStatus": {
+      "title": "AdminStatus",
+      "description": "Public non-secret flag indicating whether the one-time initial Admin Portal setup has already been completed.",
+      "type": "object",
+      "properties": {
+        "setupComplete": {
+          "type": "boolean",
+          "description": "True once the administrator claims the portal."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of setup completion."
+        }
+      },
+      "required": ["setupComplete", "updatedAt"]
+    },
+    "AdminCredentials": {
+      "title": "AdminCredentials",
+      "description": "Private server-hashed administrator passcode credentials and session token version.",
+      "type": "object",
+      "properties": {
+        "setupComplete": {
+          "type": "boolean",
+          "description": "Whether initial setup has been completed."
+        },
+        "passcodeSalt": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "pattern": "^[a-fA-F0-9]+$"
+        },
+        "passcodeHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 256,
+          "pattern": "^[a-fA-F0-9]+$"
+        },
+        "tokenVersion": {
+          "type": "number",
+          "description": "Monotonically incremented session version to invalidate older tokens on password change."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "setupComplete",
+        "passcodeSalt",
+        "passcodeHash",
+        "tokenVersion",
+        "ownerEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Publicly readable portfolio configuration including theme, copy, videos, links, and section toggles.",
+      "type": "object",
+      "properties": {
+        "themeId": {
+          "type": "string",
+          "enum": ["gold-obsidian", "silver-black", "emerald-obsidian", "bronze-obsidian"],
+          "maxLength": 40
+        },
+        "publicName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "heroIntro": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "locationText": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "publicEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "missionStatement": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "aboutParagraphs": {
+          "type": "array"
+        },
+        "profilePortrait": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "aboutArtImage": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "missionQuranImage": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "youtubeHandle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "instagramHandle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "videoSlots": {
+          "type": "array"
+        },
+        "calligraphyWorks": {
+          "type": "array"
+        },
+        "customLinks": {
+          "type": "array"
+        },
+        "siteLock": {
+          "type": "object"
+        },
+        "features": {
+          "type": "object"
+        },
+        "adminShortcut": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["themeId", "publicName", "publicEmail", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Visitor inquiry submitted via the public Contact form.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 254
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "emailDelivered": {
+          "type": "boolean"
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["fullName", "email", "subject", "message", "emailDelivered", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/public_meta/{docId}": {
+      "schema": {
+        "$ref": "#/entities/AdminStatus"
+      },
+      "description": "Public non-secret setup state document (admin_status) indicating whether initial admin claim has already occurred."
+    },
+    "/admin_vault/{docId}": {
+      "schema": {
+        "$ref": "#/entities/AdminCredentials"
+      },
+      "description": "Private admin credential hash, salt, and session version document (credentials)."
+    },
+    "/site_config/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SiteConfig"
+      },
+      "description": "Published portfolio configuration document (main)."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": {
+        "$ref": "#/entities/Inquiry"
+      },
+      "description": "Publicly submittable contact inquiries, readable and manageable strictly by the authenticated administrator."
+    }
+  }
+}
